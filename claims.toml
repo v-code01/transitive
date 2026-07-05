@@ -1,0 +1,51 @@
+# Every claim transitive makes, each tied to the artifact that proves it.
+# Verify integrity with ./scripts/gate.sh; reproduce with ./reproduce.sh.
+
+[project]
+name = "transitive"
+summary = "Whether a model chains comparisons into an order or only spots the endpoints - the 1.5B finds the extremum above chance but is at chance for an interior rank, so it does not truly do transitive inference."
+language = "Python 3"
+license = "MIT"
+oracles = "exact letter match; the gold is the alphabetically-listed option that is order[rank], re-derived independently in verify.py. Greedy, temperature 0. No judge."
+
+[[claim]]
+id = "pre-registered-prediction"
+statement = "The three-part prediction (accuracy degrades with chain length; interior ranks are much harder than the extremum; the small model is at chance) was written into the README before the full run, and all three held - the interior result stronger than expected (at chance, not merely worse)."
+evidence = "README pre-registered prediction; bench_results/frontier.md."
+status = "verified"
+
+[[claim]]
+id = "finds-extremum-not-order"
+statement = "The 1.5B finds the extremum, not the order: at a four-person chain it names the tallest (0.70) and shortest (0.80) well above the 0.25 chance line, but the second-tallest is 0.10 - at or below chance. Endpoints minus interior is a 0.65 gap."
+evidence = "bench_results/frontier.md; tools/verify.py re-derives the gold and asserts the extremum exceeds chance, the interior rank is at chance, and the gap exceeds 0.4."
+status = "verified"
+
+[[claim]]
+id = "extremum-heuristic-frays-with-length"
+statement = "Even the extremum degrades as the chain grows: tallest falls from 0.70 at four people to 0.42 at seven and shortest from 0.80 to 0.33, approaching chance - the surface heuristic frays with more facts to scan."
+evidence = "bench_results/frontier.md; tools/verify.py asserts the extremum accuracy at the longest chain is below that at the shortest."
+status = "verified"
+
+[[claim]]
+id = "small-model-no-ordering"
+statement = "The 0.5B has no reliable ordering ability: it is near chance on the extremum (0.40 tallest, 0.05 shortest at k=4 - below chance, a fixed-option bias) and its scattered numbers do not form a curve."
+evidence = "bench_results/frontier.md; tools/verify.py asserts the 0.5B extremum accuracy is near chance."
+status = "verified"
+
+[[claim]]
+id = "multiple-choice-avoids-yesno-bias"
+statement = "Multiple choice is used on purpose: a yes/no 'is A taller than C?' would be confounded by these models' response bias, while asking 'who is the tallest?' among the named people isolates the ordering, which is why the extremum-vs-interior dissociation is visible."
+evidence = "README method and 'What this shows' item 4; run_sweep.py uses letter-choice answers."
+status = "verified"
+
+[[claim]]
+id = "no-overclaim"
+statement = "Two sizes, one relation, chains of 4-7, one phrasing, greedy, n=40 per cell. The gold is re-derived independently. Not a claim about larger models, other relations, or chain-of-thought. The adversarial review is in REVIEW.md."
+evidence = "README limitations + falsifiers; REVIEW.md."
+status = "verified"
+
+[[claim]]
+id = "clean-build"
+statement = "ruff-clean, mypy --strict clean, 6 pytest tests pass, sources are pure ASCII, the independent verify passes, and no private operating-environment details are present."
+evidence = "scripts/gate.sh."
+status = "verified"
